@@ -7,17 +7,41 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="800" Width="480" MinHeight="420" MinWidth="240">
     <Window.Resources>
-        <Style x:Key="ContactListItemStyle" TargetType="ListBoxItem">
-            <Style.Triggers>
+        <Style x:Key="UserStyle" TargetType="ListBoxItem">
+            <!--<Style.Triggers>
                 <Trigger Property="ItemsControl.AlternationIndex" Value="0">
                     <Setter Property="HorizontalAlignment" Value="Left" />
                 </Trigger>
                 <Trigger Property="ItemsControl.AlternationIndex" Value="1">
                     <Setter Property="HorizontalAlignment" Value="Right" />
                 </Trigger>
-            </Style.Triggers>
+            </Style.Triggers>-->
+        </Style>
+        <Style x:Key="SystemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
         <local:Converter x:Key="dateConverter"/>
+        <DataTemplate x:Key="usertmpl">
+            <Border x:Name="bor" CornerRadius="5" Background="DarkOrange" Width="300" HorizontalAlignment="Left">
+                <StackPanel HorizontalAlignment="Stretch" >
+                    <TextBlock Margin="5" Text="{Binding Author}" FontWeight="Bold" Foreground="White"/>
+                    <TextBox Background="Transparent" IsReadOnly="True" IsReadOnlyCaretVisible="False" BorderThickness="0" Margin="5" Text="{Binding Text}" Foreground="White" TextWrapping="Wrap" />
+                    <TextBlock Margin="5" Text="{Binding Date, Converter={StaticResource dateConverter}, NotifyOnSourceUpdated=True}" Foreground="LightGray" FontSize="10" TextWrapping="Wrap" ToolTip="{Binding Date}" HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding isMine}" Value="True">
+                    <Setter TargetName="bor"
+                      Property="HorizontalAlignment"
+                      Value="Right"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="systemtmpl">
+            <TextBlock HorizontalAlignment="Center" Text="{Binding Text}" Foreground="DarkGray"/>
+        </DataTemplate>
+        <local:MsgTemplateSelector Usertmpl="{StaticResource usertmpl}" Systemtmpl="{StaticResource systemtmpl}" x:Key="msgTemplateSelector"/>
+        <local:MsgStyleSelector Usertmpl="{StaticResource UserStyle}" Systemtmpl="{StaticResource SystemStyle}" x:Key="msgStyleSelector"/>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -35,27 +59,13 @@
                 <MenuItem Header="About" Click="about_click"/>
             </MenuItem>
         </Menu>
-        <ListBox Grid.Row="1" ItemsSource="{Binding Messages}" ItemContainerStyle="{StaticResource ContactListItemStyle}" AlternationCount="2">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Border CornerRadius="5" Background="DarkOrange" Width="200">
-
-                        <StackPanel>
-                            <TextBlock Margin="5" Text="{Binding Author}" FontWeight="Bold" Foreground="White"/>
-                            <TextBlock Margin="5" Text="{Binding Text}" Foreground="White" TextWrapping="Wrap" />
-                            <TextBlock Margin="5" Text="{Binding Date, Converter={StaticResource dateConverter}}" Foreground="White" FontSize="10" TextWrapping="Wrap" ToolTip="{Binding Date}" />
-                        </StackPanel>
-
-                    </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <ListBox Name="mylist"  Grid.Row="1" ItemsSource="{Binding Messages}" AlternationCount="2" ItemContainerStyleSelector="{StaticResource msgStyleSelector}" ItemTemplateSelector="{StaticResource msgTemplateSelector}" HorizontalContentAlignment="Stretch"/>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox Name ="txtbox"  Grid.Column="0" Margin="5" TextWrapping="Wrap" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Height="auto" AcceptsReturn="True" PreviewKeyDown="enter_click"/>
+            <TextBox Name ="txtbox"  Grid.Column="0" Margin="5" TextWrapping="Wrap" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Height="auto" AcceptsReturn="False" PreviewKeyDown="enter_click"/>
             <Button Grid.Column="1" Content="Send" Click="send_click" HorizontalAlignment="Right" Margin="5"/>
         </Grid>
     </Grid>

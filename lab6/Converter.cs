@@ -16,15 +16,15 @@ namespace lab6
             if (value == null) return "";
             DateTime time = (DateTime)value;
             TimeSpan timeSpan = DateTime.Now - time;
-            if (timeSpan.Minutes < 1)
+            if (timeSpan < TimeSpan.FromMinutes(1))
             {
                 return "Now";
             }
-            else if (timeSpan.Minutes < 15)
+            else if (timeSpan < TimeSpan.FromMinutes(15))
             {
                 return $"{timeSpan.Minutes}m ago";
             }
-            else if (timeSpan.Days < 1) {
+            else if (timeSpan < TimeSpan.FromDays(1)) {
                 return $"{time.Hour}:{time.Minute}";
             }
             else
