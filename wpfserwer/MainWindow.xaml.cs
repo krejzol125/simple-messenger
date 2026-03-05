@@ -75,7 +75,7 @@ namespace wpfserwer
 
                     iPAddress = Dns.GetHostEntry(addressTB.Text)
                        .AddressList
-                       .First(addr => addr.AddressFamily == AddressFamily.InterNetwork); ;
+                       .First(addr => addr.AddressFamily == AddressFamily.InterNetwork);
                 }
                 catch (Exception ex)
                 {
